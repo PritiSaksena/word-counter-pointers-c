@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Counter using Pointers &amp; Strings in C</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">C Mini Project &bull; Pointers &amp; Strings</div>
+      <h1>Word Counter using <code>char *ptr</code> &amp; Strings</h1>
+      <p class="subtitle">
+        Live interactive simulator &amp; pointer memory visualizer matching the C implementation in
+        <code>main.c</code>.
+      </p>
+      <div class="hero-actions">
+        <a href="#visualizer" class="btn btn-primary">Try Live Pointer Visualizer</a>
+        <a href="#c-source" class="btn btn-secondary">View &amp; Copy C Code</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input Section -->
+    <section class="card" id="analyzer">
+      <div class="section-header">
+        <h2>1. Enter String Input (<code>char inputText[1000]</code>)</h2>
+        <div class="preset-group">
+          <span class="preset-label">Samples:</span>
+          <button type="button" class="chip" data-sample="Pointers & Strings make C programming fast in 2026!">Default Demo</button>
+          <button type="button" class="chip" data-sample="   Hello   World!   C  Pointers\t2026  ">Spaces &amp; Tabs</button>
+          <button type="button" class="chip" data-sample="Memory addresses and null terminators end with zero byte.">Long Words</button>
+          <button type="button" class="chip" data-sample="">Clear</button>
+        </div>
+      </div>
+
+      <textarea
+        id="textInput"
+        rows="3"
+        maxlength="999"
+        placeholder="Type any sentence or paragraph here to count words using pointer traversal..."
+      >Pointers &amp; Strings make C programming fast in 2026!</textarea>
+
+      <div class="input-meta">
+        <span>Base Address: <code id="baseAddress">0x1000</code></span>
+        <span>Null Terminator: <code>'\0'</code> at index <code id="nullIndex">0</code></span>
+      </div>
+    </section>
+
+    <!-- Statistics Dashboard -->
+    <section class="stats-grid" aria-label="Text Analysis Results">
+      <div class="stat-card highlight">
+        <div class="stat-label">Total Words</div>
+        <div class="stat-value" id="statWords">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chars (with spaces)</div>
+        <div class="stat-value" id="statCharsWithSpaces">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chars (no spaces)</div>
+        <div class="stat-value" id="statCharsNoSpaces">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vowels</div>
+        <div class="stat-value" id="statVowels">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Consonants</div>
+        <div class="stat-value" id="statConsonants">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Digits</div>
+        <div class="stat-value" id="statDigits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Whitespace</div>
+        <div class="stat-value" id="statSpaces">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Special / Punct.</div>
+        <div class="stat-value" id="statSpecial">0</div>
+      </div>
+    </section>
+
+    <section class="card longest-banner">
+      <div>
+        <span class="muted">Longest Word Found via Two Pointers (<code>wordStart</code> &amp; <code>ptr</code>):</span>
+        <strong id="statLongestWord">(none)</strong>
+      </div>
+      <span class="pill" id="statLongestLen">0 chars</span>
+    </section>
+
+    <!-- Pointer Memory Visualizer -->
+    <section class="card" id="visualizer">
+      <div class="section-header">
+        <h2>2. Step-by-Step <code>char *ptr</code> Memory Visualizer</h2>
+        <div class="controls">
+          <button type="button" id="btnStep" class="btn btn-sm btn-primary">Step (ptr++)</button>
+          <button type="button" id="btnPlay" class="btn btn-sm btn-secondary">Play</button>
+          <button type="button" id="btnReset" class="btn btn-sm btn-ghost">Reset</button>
+        </div>
+      </div>
+
+      <div class="ptr-state-bar">
+        <div class="state-item">
+          <span class="state-key">ptr offset</span>
+          <code id="visOffset">base + 0</code>
+        </div>
+        <div class="state-item">
+          <span class="state-key">address</span>
+          <code id="visAddr">0x1000</code>
+        </div>
+        <div class="state-item">
+          <span class="state-key">*ptr</span>
+          <code id="visChar">'P'</code>
+        </div>
+        <div class="state-item">
+          <span class="state-key">inWord</span>
+          <span class="state-badge out" id="visInWord">0 (OUT_WORD)</span>
+        </div>
+        <div class="state-item">
+          <span class="state-key">words counted</span>
+          <code id="visWordsCount">0</code>
+        </div>
+      </div>
+
+      <p class="vis-explanation" id="visExplanation">
+        Click <strong>Step (ptr++)</strong> or <strong>Play</strong> to watch how <code>*ptr</code> walks through memory until <code>'\0'</code>.
+      </p>
+
+      <div class="memory-strip" id="memoryStrip" aria-label="Character memory cells"></div>
+    </section>
+
+    <!-- Word Breakdown Table -->
+    <section class="card">
+      <div class="section-header">
+        <h2>3. Word-by-Word Pointer Breakdown</h2>
+        <span class="muted">Mirrors <code>printWordBreakdownPtr(str)</code></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Word</th>
+              <th>Length</th>
+              <th>Pointer Offset</th>
+              <th>Simulated Address</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- C Source Code Viewer -->
+    <section class="card" id="c-source">
+      <div class="section-header">
+        <h2>4. C Source Code (<code>main.c</code>)</h2>
+        <div class="controls">
+          <button type="button" id="btnCopyCode" class="btn btn-sm btn-primary">Copy C Code</button>
+          <a href="main.c" download="main.c" class="btn btn-sm btn-secondary">Download main.c</a>
+          <a href="https://www.onlinegdb.com/online_c_compiler" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Run in OnlineGDB &#8599;</a>
+        </div>
+      </div>
+      <p class="muted" style="margin-bottom: 12px;">
+        Copy this standalone C program into GCC, Code::Blocks, Dev-C++, VS Code, or OnlineGDB to compile and run natively.
+      </p>
+      <pre class="code-block"><code id="cCodePreview">Loading main.c...</code></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Word Counter Program using Pointers &amp; Strings &bull; Created by Priti Saxena
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

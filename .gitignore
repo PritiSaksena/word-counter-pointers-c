@@ -1,0 +1,18 @@
+# Compiled binaries
+*.exe
+*.o
+*.obj
+*.out
+word_counter
+test_runner
+
+# IDE & Editor folders
+.vscode/
+.idea/
+*.cbp
+*.depend
+*.layout
+
+# OS specific
+Thumbs.db
+.DS_Store
